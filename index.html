@@ -610,10 +610,18 @@ async function loadAdminPanel(){
   }
 
   panel.classList.remove("hidden");
-
+// DASHBOARD SUMMARY
+usersBox.innerHTML = `
+  <div class="listing">
+    <h3>📊 CITY SAATHI Dashboard</h3>
+    <p id="totalUsers">कुल यूज़र्स: लोड हो रहे हैं...</p>
+    <p id="activeUsers">Active यूज़र्स: लोड हो रहे हैं...</p>
+    <p id="totalListings">कुल Listings: लोड हो रही हैं...</p>
+    <p id="pendingListings">Pending Listings: लोड हो रही हैं...</p>
+  </div>
+`;
   // LOAD USERS
-  usersBox.textContent = "यूज़र्स लोड हो रहे हैं...";
-
+  usersBox.innerHTML += "<p>यूज़र्स की सूची:</p>";
   const {data:users,error:usersError} = await db
     .from("profiles")
 .select("id,full_name,phone,role,created_at,is_blocked")
