@@ -682,6 +682,12 @@ usersBox.innerHTML = `
   usersBox.appendChild(card);
 });
   }
+  // DASHBOARD COUNTS
+document.getElementById("totalUsers").textContent =
+  "कुल यूज़र्स: " + users.length;
+
+document.getElementById("activeUsers").textContent =
+  "Active यूज़र्स: " + users.filter(u => !u.is_blocked).length;
   // LOAD ALL ADMIN LISTINGS
   listingsBox.textContent = "जानकारी लोड हो रही है...";
 
