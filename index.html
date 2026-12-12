@@ -5,36 +5,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CITY SAATHI</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#222}
-header{background:#0759a5;color:white;text-align:center;padding:24px 15px}
-header h1{margin:0;font-size:29px}
-header p{margin:8px 0 0}
-button{border:0;border-radius:8px;padding:12px 17px;background:#0759a5;color:white;font-size:15px;cursor:pointer;margin:4px}
-input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #ddd;border-radius:8px;font-size:15px;background:white}
-textarea{min-height:80px;resize:vertical}
-.container{max-width:850px;margin:auto;padding:15px}
-.panel{background:white;padding:18px;border-radius:12px;margin:15px 0;box-shadow:0 2px 10px #0000000c}
-h2{font-size:20px;margin-top:5px}
-h3{margin:8px 0;color:#0759a5}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{flex:1}
-.secondary{background:#e7eff8;color:#0759a5}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.category{background:white;border-radius:12px;padding:18px 8px;text-align:center;box-shadow:0 2px 8px #0000000c}
-.category span{font-size:29px;display:block;margin-bottom:8px}
-.category strong{color:#0759a5}
-.listing{border:1px solid #e5eaf0;padding:14px;border-radius:10px;margin:12px 0;background:white}
-.small{font-size:13px;color:#666}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#222}
+header{background:#0759a5;color:white;text-align:center;padding:22px 12px}
+header h1{margin:0;font-size:28px}
+header p{margin:7px 0 0}
+main{max-width:1000px;margin:auto;padding:12px}
+.panel{background:white;padding:16px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
+h2{color:#0759a5;margin-top:0}
+h3{margin-bottom:8px}
+label{display:block;margin-top:12px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:7px;font-size:16px}
+textarea{min-height:85px}
+button{background:#0759a5;color:white;border:0;padding:11px 15px;border-radius:7px;margin:7px 5px 5px 0;font-size:15px;cursor:pointer}
+button.danger{background:#c62828}
+button.green{background:#16803c}
 .hidden{display:none!important}
-#message{padding:10px;border-radius:8px;margin:10px 0;display:none;background:#e7eff8}
-.danger{background:#c62828}
-footer{text-align:center;background:#0759a5;color:white;padding:20px;margin-top:25px}
-@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+.small{font-size:13px;color:#666}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.category{background:#e8f2ff;padding:15px;border-radius:9px;text-align:center;font-weight:bold;cursor:pointer}
+.listing{background:#fff;border:1px solid #ddd;border-radius:10px;padding:13px;margin:12px 0;overflow-wrap:anywhere}
+.listing img{width:100%;max-height:230px;object-fit:cover;border-radius:8px}
+.status{font-weight:bold;color:#0759a5}
+footer{text-align:center;padding:20px;color:#666}
+a{color:#087b36}
 </style>
 </head>
 
@@ -45,25 +42,19 @@ footer{text-align:center;background:#0759a5;color:white;padding:20px;margin-top:
 <p>आपके शहर का अपना साथी</p>
 </header>
 
-<div class="container">
+<main>
 
-<div id="message"></div>
+<section class="panel" id="authPanel">
+<h2>🔐 Login / Signup</h2>
 
-<section class="panel">
-<h2>🔐 अकाउंट</h2>
-
-<div id="authArea">
-<div class="tabs">
-<button id="loginTab" onclick="showAuth('login')">Login</button>
-<button class="secondary" id="signupTab" onclick="showAuth('signup')">Signup</button>
-</div>
-
-<form id="signupForm" class="hidden">
+<div id="signupBox">
+<h3>नया अकाउंट बनाएँ</h3>
+<form id="signupForm">
 <label>पूरा नाम</label>
-<input id="fullName" required placeholder="अपना नाम लिखें">
+<input id="signupName" required placeholder="अपना नाम">
 
 <label>मोबाइल नंबर</label>
-<input id="phone" type="tel" placeholder="मोबाइल नंबर">
+<input id="signupPhone" required inputmode="numeric" placeholder="मोबाइल नंबर">
 
 <label>Email</label>
 <input id="signupEmail" type="email" required placeholder="Email">
@@ -71,54 +62,50 @@ footer{text-align:center;background:#0759a5;color:white;padding:20px;margin-top:
 <label>Password</label>
 <input id="signupPassword" type="password" required minlength="6" placeholder="कम से कम 6 अक्षर">
 
-<button type="submit">नया अकाउंट बनाएँ</button>
+<button type="submit">Signup करें</button>
 </form>
+</div>
 
+<hr>
+
+<div id="loginBox">
+<h3>पहले से अकाउंट है? Login करें</h3>
 <form id="loginForm">
 <label>Email</label>
-<input id="loginEmail" type="email" required placeholder="Email">
+<input id="loginEmail" type="email" required>
 
 <label>Password</label>
-<input id="loginPassword" type="password" required placeholder="Password">
+<input id="loginPassword" type="password" required>
 
 <button type="submit">Login करें</button>
 </form>
 </div>
-
-<div id="userArea" class="hidden">
-<p>स्वागत है, <strong id="userName"></strong>!</p>
-<p class="small" id="userEmail"></p>
-<button onclick="logout()">Logout</button>
-  <button onclick="loadMyProfile()">मेरी प्रोफाइल</button>
-
-<div id="myProfile" class="hidden">
-  <h3>मेरी प्रोफाइल</h3>
-  <p id="profileName"></p>
-  <p id="profilePhone"></p>
-  <p id="profileEmail"></p>
-</div>
-</div>
+<p id="authMessage"></p>
 </section>
 
-<section>
-<h2>हमारी सेवाएँ</h2>
+<section class="panel hidden" id="userPanel">
 <div class="grid">
-<div class="category"><span>🏪</span><strong>दुकानें</strong></div>
-<div class="category"><span>💼</span><strong>नौकरी</strong></div>
-<div class="category"><span>🏠</span><strong>मकान किराया</strong></div>
-<div class="category"><span>🔧</span><strong>स्थानीय सेवाएँ</strong></div>
-<div class="category"><span>📰</span><strong>शहर की खबरें</strong></div>
-<div class="category"><span>🛍️</span><strong>अपना बाजार</strong></div>
+<div>
+<h2 id="welcomeText">स्वागत है</h2>
+<p id="userEmail" class="small"></p>
+</div>
+<div>
+<button class="danger" id="logoutBtn">Logout</button>
+</div>
 </div>
 </section>
 
-<section class="panel" id="listingPanel" style="display:none;">
+<section class="panel hidden" id="profilePanel">
+<h2>👤 मेरी प्रोफाइल</h2>
+<p id="profileName"></p>
+<p id="profilePhone"></p>
+<p id="profileEmail"></p>
+</section>
+
+<section class="panel hidden" id="listingPanel">
 <h2>➕ अपनी जानकारी जोड़ें</h2>
-<section class="panel" id="listingPanel" style="display:none;">
 
 <form id="listingForm">
-  <label>दुकान या सर्विस की फोटो</label>
-<input type="file" id="listingImage" accept="image/*">
 <label>जानकारी का शीर्षक</label>
 <input id="listingTitle" required placeholder="जैसे: शर्मा किराना स्टोर">
 
@@ -129,60 +116,72 @@ footer{text-align:center;background:#0759a5;color:white;padding:20px;margin-top:
 <option>नौकरी</option>
 <option>मकान किराया</option>
 <option>स्थानीय सेवाएँ</option>
+<option>शहर की खबरें</option>
 <option>अपना बाजार</option>
 </select>
 
-<label>विवरण</label>
-<textarea id="listingDescription" placeholder="पूरी जानकारी लिखें"></textarea>
+<label>जानकारी</label>
+<textarea id="listingDescription" required placeholder="पूरी जानकारी लिखें"></textarea>
 
-<label>शहर</label>
-<input id="listingCity" placeholder="शहर का नाम">
+<label>शहर / गाँव</label>
+<input id="listingCity" required placeholder="जैसे: Sasni">
 
-<label>संपर्क नंबर</label>
-<input id="listingPhone" type="tel" placeholder="मोबाइल नंबर">
+<label>मोबाइल नंबर</label>
+<input id="listingPhone" required inputmode="numeric" placeholder="मोबाइल नंबर">
 
-<button type="submit">जानकारी प्रकाशित करें</button>
+<label>फोटो (वैकल्पिक, अधिकतम 5 MB)</label>
+<input id="listingImage" type="file" accept="image/*">
+
+<button type="submit" id="submitListingBtn">जानकारी जोड़ें</button>
+<button type="button" id="cancelEditBtn" class="danger hidden">Edit रद्द करें</button>
 </form>
+<p id="listingMessage"></p>
 </section>
 
 <section class="panel">
-<h2>🔎 शहर में खोजें</h2>
-<input id="searchBox" placeholder="दुकान, नौकरी या मकान खोजें..." oninput="loadListings()">
+<h2>🔎 जानकारी खोजें</h2>
+<input id="searchInput" placeholder="दुकान, नौकरी, सेवा खोजें...">
 
-<select id="filterCategory" onchange="loadListings()">
+<label>कैटेगरी चुनें</label>
+<select id="filterCategory">
 <option value="">सभी कैटेगरी</option>
 <option>दुकानें</option>
 <option>नौकरी</option>
 <option>मकान किराया</option>
 <option>स्थानीय सेवाएँ</option>
+<option>शहर की खबरें</option>
 <option>अपना बाजार</option>
 </select>
-
-<h2>नई जानकारी</h2>
-<div id="listings">जानकारी लोड हो रही है...</div>
+<div id="listingsBox">जानकारी लोड हो रही है...</div>
 </section>
 
-<!-- ADMIN PANEL -->
-<section id="adminPanel" class="panel hidden">
+<section class="panel hidden" id="adminPanel">
 <h2>🛡️ CITY SAATHI Admin Panel</h2>
+
+<h3>📊 Dashboard</h3>
+<div class="grid" id="adminSummary">
+<div class="listing">कुल यूज़र्स: 0</div>
+<div class="listing">Active यूज़र्स: 0</div>
+<div class="listing">कुल Listings: 0</div>
+<div class="listing">Pending Listings: 0</div>
+</div>
 
 <h3>👥 CITY SAATHI के यूज़र्स</h3>
 <div id="adminUsers">यूज़र्स लोड हो रहे हैं...</div>
 
-<h3>सभी प्रकाशित जानकारियाँ</h3>
+<h3>📋 सभी Listings</h3>
 <div id="adminListings">जानकारी लोड हो रही है...</div>
 </section>
 
-</div>
+</main>
 
 <footer>
-<p>© 2026 CITY SAATHI</p>
-<p>आपके शहर का अपना साथी ❤️</p>
+© CITY SAATHI | आपके शहर का अपना साथी
 </footer>
 
 <script>
-const SUPABASE_URL = "https://kynflshbbyumerfymkpm.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4VNH1r2Gn5f0Hk_pc1GAqA_oEPm3D_S";
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL";
+const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -190,100 +189,89 @@ const db = window.supabase.createClient(
 );
 
 let currentUser = null;
+let editingListingId = null;
+let allListings = [];
 
-function message(text){
-  const box = document.getElementById("message");
-  box.textContent = text;
-  box.style.display = "block";
-  window.scrollTo({top:0,behavior:"smooth"});
+const $ = id => document.getElementById(id);
+
+function message(id,text){
+  $(id).textContent = text;
 }
 
-function clearMessage(){
-  document.getElementById("message").style.display = "none";
-}
-
-function showAuth(type){
-  clearMessage();
-
-  document.getElementById("loginForm").classList.toggle("hidden",type !== "login");
-  document.getElementById("signupForm").classList.toggle("hidden",type !== "signup");
-
-  document.getElementById("loginTab").className =
-    type === "login" ? "" : "secondary";
-
-  document.getElementById("signupTab").className =
-    type === "signup" ? "" : "secondary";
+function cleanPhone(value){
+  let number = String(value || "").replace(/\D/g,"");
+  if(number.length === 10) return "91" + number;
+  if(number.length === 12 && number.startsWith("91")) return number;
+  return number;
 }
 
 async function ensureProfile(user){
   const {error} = await db.from("profiles").upsert({
     id:user.id,
-    full_name:user.user_metadata?.full_name || user.email,
-    phone:user.user_metadata?.phone || null,
-    role:"user"
-  },{
-    onConflict:"id",
-    ignoreDuplicates:true
-  });
+    full_name:user.user_metadata?.full_name || "",
+    phone:user.user_metadata?.phone || ""
+  },{onConflict:"id",ignoreDuplicates:true});
 
-  if(error) console.error("Profile error:",error.message);
+  if(error) console.error("Profile:",error.message);
 }
 
-function showUser(user){
+async function showUser(user){
   currentUser = user;
-  document.getElementById("listingPanel").style.display = "block";
 
-  document.getElementById("authArea").classList.add("hidden");
-  document.getElementById("userArea").classList.remove("hidden");
+  $("authPanel").classList.add("hidden");
+  $("userPanel").classList.remove("hidden");
+  $("listingPanel").classList.remove("hidden");
 
-  document.getElementById("userName").textContent =
-    user.user_metadata?.full_name || user.email;
+  $("welcomeText").textContent =
+    "स्वागत है, " + (user.user_metadata?.full_name || "User");
 
-  document.getElementById("userEmail").textContent = user.email;
+  $("userEmail").textContent = user.email || "";
 
-  loadListings();
-  loadAdminPanel();
+  await ensureProfile(user);
+  await loadMyProfile();
+  await loadListings();
+  await loadAdminPanel();
 }
+
+async function hideUser(){
+  currentUser = null;
+  $("authPanel").classList.remove("hidden");
+  $("userPanel").classList.add("hidden");
+  $("listingPanel").classList.add("hidden");
+  $("profilePanel").classList.add("hidden");
+  $("adminPanel").classList.add("hidden");
+  resetListingForm();
+  await loadListings();
+}
+
 async function loadMyProfile(){
   if(!currentUser) return;
 
-  const profileBox = document.getElementById("myProfile");
-  profileBox.classList.remove("hidden");
-
-  document.getElementById("profileName").textContent =
-    "नाम: " + (currentUser.user_metadata?.full_name || "उपलब्ध नहीं");
-
-  document.getElementById("profileEmail").textContent =
-    "ईमेल: " + currentUser.email;
-
   const {data,error} = await db
     .from("profiles")
-    .select("phone")
+    .select("full_name,phone")
     .eq("id",currentUser.id)
     .single();
 
-  document.getElementById("profilePhone").textContent =
-    error ? "मोबाइल: उपलब्ध नहीं" : "मोबाइल: " + (data.phone || "नहीं दिया");
-}
-function hideUser(){
-  currentUser = null;
-  document.getElementById("listingPanel").style.display = "none";
-  document.getElementById("authArea").classList.remove("hidden");
-  document.getElementById("userArea").classList.add("hidden");
-  document.getElementById("adminPanel").classList.add("hidden");
+  if(error){
+    console.error(error.message);
+    return;
+  }
 
-  loadListings();
+  $("profileName").textContent = "नाम: " + (data.full_name || "");
+  $("profilePhone").textContent = "मोबाइल: " + (data.phone || "");
+  $("profileEmail").textContent = "Email: " + (currentUser.email || "");
+  $("profilePanel").classList.remove("hidden");
 }
 
-// SIGNUP
-document.getElementById("signupForm").addEventListener("submit",async e=>{
+$("signupForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  clearMessage();
+  message("authMessage","अकाउंट बनाया जा रहा है...");
 
-  const name = document.getElementById("fullName").value.trim();
-  const phone = document.getElementById("phone").value.trim();
-  const email = document.getElementById("signupEmail").value.trim();
-  const password = document.getElementById("signupPassword").value;
+  const name = $("signupName").value.trim();
+  const phone = $("signupPhone").value.trim();
+  const email = $("signupEmail").value.trim();
+  const password = $("signupPassword").value;
 
   const {data,error} = await db.auth.signUp({
     email,
@@ -297,303 +285,300 @@ document.getElementById("signupForm").addEventListener("submit",async e=>{
   });
 
   if(error){
-    message(error.message);
+    message("authMessage","Signup नहीं हुआ: " + error.message);
     return;
   }
 
-  if(data.user && data.session){
-    await ensureProfile(data.user);
-    showUser(data.user);
-    message("आपका अकाउंट बन गया है!");
+  if(data.session){
+    await showUser(data.user);
+    message("authMessage","Signup सफल!");
   }else{
-    message("अकाउंट बन गया है। Email में confirmation link खोलें, फिर Login करें।");
+    message("authMessage","Signup सफल! अपने Email में verification link खोलें, फिर Login करें।");
   }
 });
 
-// LOGIN
-document.getElementById("loginForm").addEventListener("submit",async e=>{
+$("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  clearMessage();
-
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
+  message("authMessage","Login हो रहा है...");
 
   const {data,error} = await db.auth.signInWithPassword({
-    email,
-    password
+    email:$("loginEmail").value.trim(),
+    password:$("loginPassword").value
   });
 
   if(error){
-    message(error.message);
+    message("authMessage","Login नहीं हुआ: " + error.message);
     return;
   }
 
-  await ensureProfile(data.user);
-  showUser(data.user);
-  message("Login सफल हुआ!");
+  await showUser(data.user);
+  message("authMessage","");
 });
 
-// LOGOUT
-async function logout(){
-  const {error} = await db.auth.signOut();
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  await hideUser();
+});
 
-  if(error){
-    message(error.message);
-    return;
-  }
-
-  hideUser();
-  message("आप Logout हो गए हैं।");
-}
-
-
-// ADD LISTING
-document.getElementById("listingForm").addEventListener("submit", async e => {
+$("listingForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  clearMessage();
 
-  if (!currentUser) {
-    message("जानकारी जोड़ने के लिए पहले Login करें।");
+  if(!currentUser){
+    message("listingMessage","पहले Login करें।");
     return;
   }
 
-  const imageFile = document.getElementById("listingImage").files[0];
+  $("submitListingBtn").disabled = true;
+  message("listingMessage","जानकारी सेव हो रही है...");
+
+  const title = $("listingTitle").value.trim();
+  const category = $("listingCategory").value;
+  const description = $("listingDescription").value.trim();
+  const city = $("listingCity").value.trim();
+  const phone = $("listingPhone").value.trim();
+
   let imageUrl = null;
+  const file = $("listingImage").files[0];
 
-  // PHOTO UPLOAD
-  if (imageFile) {
-    if (!imageFile.type.startsWith("image/")) {
-      message("कृपया सही फोटो चुनें।");
+  if(file){
+    if(!file.type.startsWith("image/")){
+      message("listingMessage","कृपया सही फोटो चुनें।");
+      $("submitListingBtn").disabled = false;
       return;
     }
 
-    if (imageFile.size > 5 * 1024 * 1024) {
-      message("फोटो का आकार 5 MB से कम रखें।");
+    if(file.size > 5 * 1024 * 1024){
+      message("listingMessage","फोटो 5 MB से छोटी होनी चाहिए।");
+      $("submitListingBtn").disabled = false;
       return;
     }
 
-    const fileName = Date.now() + "_" + imageFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const filePath = currentUser.id + "/" + fileName;
+    const fileName = currentUser.id + "/" + Date.now() + "_" +
+      file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 
-    const { error: uploadError } = await db.storage
+    const {error:uploadError} = await db.storage
       .from("city-saathi-images")
-      .upload(filePath, imageFile, {
-        cacheControl: "3600",
-        upsert: false
-      });
+      .upload(fileName,file);
 
-    if (uploadError) {
-      message("फोटो अपलोड नहीं हुई: " + uploadError.message);
+    if(uploadError){
+      message("listingMessage","फोटो अपलोड नहीं हुई: " + uploadError.message);
+      $("submitListingBtn").disabled = false;
       return;
     }
 
-    const { data: publicData } = db.storage
+    const {data:urlData} = db.storage
       .from("city-saathi-images")
-      .getPublicUrl(filePath);
+      .getPublicUrl(fileName);
 
-    imageUrl = publicData.publicUrl;
+    imageUrl = urlData.publicUrl;
   }
 
-  const record = {
-    user_id: currentUser.id,
-    title: document.getElementById("listingTitle").value.trim(),
-    category: document.getElementById("listingCategory").value,
-    description: document.getElementById("listingDescription").value.trim(),
-    city: document.getElementById("listingCity").value.trim(),
-    phone: document.getElementById("listingPhone").value.trim(),
-    image_url: imageUrl
+  const listingData = {
+    title,
+    category,
+    description,
+    city,
+    phone
   };
 
-  const { error } = await db.from("listings").insert(record);
+  if(imageUrl) listingData.image_url = imageUrl;
 
-  if (error) {
-    message(error.message);
+  let result;
+
+  if(editingListingId){
+    result = await db.from("listings")
+      .update(listingData)
+      .eq("id",editingListingId)
+      .eq("user_id",currentUser.id);
+  }else{
+    result = await db.from("listings").insert({
+      ...listingData,
+      user_id:currentUser.id,
+      is_approved:false
+    });
+  }
+
+  $("submitListingBtn").disabled = false;
+
+  if(result.error){
+    message("listingMessage","जानकारी सेव नहीं हुई: " + result.error.message);
     return;
   }
 
-  e.target.reset();
-  message("आपकी जानकारी सफलतापूर्वक जोड़ दी गई!");
-  loadListings();
+  message("listingMessage",editingListingId
+    ? "जानकारी अपडेट हो गई!"
+    : "जानकारी जुड़ गई! Admin Approval के बाद दिखाई देगी।");
+
+  resetListingForm();
+  await loadListings();
+  await loadAdminPanel();
 });
 
+function resetListingForm(){
+  $("listingForm").reset();
+  editingListingId = null;
+  $("submitListingBtn").textContent = "जानकारी जोड़ें";
+  $("cancelEditBtn").classList.add("hidden");
+}
 
+$("cancelEditBtn").addEventListener("click",resetListingForm);
 
-// LOAD PUBLIC LISTINGS
+function editListing(item){
+  editingListingId = item.id;
+  $("listingTitle").value = item.title || "";
+  $("listingCategory").value = item.category || "";
+  $("listingDescription").value = item.description || "";
+  $("listingCity").value = item.city || "";
+  $("listingPhone").value = item.phone || "";
+  $("submitListingBtn").textContent = "अपडेट करें";
+  $("cancelEditBtn").classList.remove("hidden");
+  $("listingPanel").scrollIntoView({behavior:"smooth"});
+}
+
+async function deleteListing(id){
+  if(!confirm("क्या आप यह जानकारी हटाना चाहते हैं?")) return;
+
+  const {error} = await db.from("listings").delete().eq("id",id);
+
+  if(error){
+    alert("जानकारी नहीं हटी: " + error.message);
+    return;
+  }
+
+  alert("जानकारी हटा दी गई!");
+  await loadListings();
+  await loadAdminPanel();
+}
+
+function createListingCard(item){
+  const card = document.createElement("div");
+  card.className = "listing";
+
+  if(item.image_url){
+    const img = document.createElement("img");
+    img.src = item.image_url;
+    img.alt = item.title || "Listing photo";
+    img.loading = "lazy";
+    card.appendChild(img);
+  }
+
+  const title = document.createElement("h3");
+  title.textContent = item.title || "";
+
+  const category = document.createElement("p");
+  category.textContent = "कैटेगरी: " + (item.category || "");
+
+  const description = document.createElement("p");
+  description.textContent = item.description || "";
+
+  const city = document.createElement("p");
+  city.textContent = "शहर: " + (item.city || "");
+
+  const phone = document.createElement("p");
+  phone.textContent = "मोबाइल: " + (item.phone || "");
+
+  const date = document.createElement("p");
+  date.className = "small";
+  date.textContent = item.created_at
+    ? new Date(item.created_at).toLocaleDateString("en-IN")
+    : "";
+
+  card.append(title,category,description,city,phone,date);
+
+  const status = document.createElement("p");
+  status.className = "status";
+  status.textContent = item.is_approved
+    ? "स्थिति: Approved ✅"
+    : "स्थिति: Pending 🟡";
+  card.appendChild(status);
+
+  if(item.phone){
+    const whatsapp = document.createElement("a");
+    const number = cleanPhone(item.phone);
+
+    whatsapp.href = "https://wa.me/" + number;
+    whatsapp.textContent = "🟢 WhatsApp पर संपर्क करें";
+    whatsapp.target = "_blank";
+    whatsapp.rel = "noopener noreferrer";
+    whatsapp.style.display = "inline-block";
+    card.appendChild(whatsapp);
+  }
+
+  if(currentUser && item.user_id === currentUser.id){
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "Edit करें";
+    editBtn.onclick = ()=>editListing(item);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "जानकारी हटाएँ";
+    deleteBtn.className = "danger";
+    deleteBtn.onclick = ()=>deleteListing(item.id);
+
+    card.append(editBtn,deleteBtn);
+  }
+
+  return card;
+}
+
 async function loadListings(){
-  const box = document.getElementById("listings");
-
-  const search = document.getElementById("searchBox").value.trim();
-  const category = document.getElementById("filterCategory").value;
-
+  const box = $("listingsBox");
   box.textContent = "जानकारी लोड हो रही है...";
 
   let query = db.from("listings")
     .select("*")
     .order("created_at",{ascending:false})
-    .limit(50);
-
-  if(category){
-    query = query.eq("category",category);
-  }
-
-  if(search){
-    query = query.or(
-      `title.ilike.%${search}%,description.ilike.%${search}%,city.ilike.%${search}%`
-    );
-  }
+    .limit(100);
 
   const {data,error} = await query;
 
   if(error){
-    box.textContent = "जानकारी लोड नहीं हो सकी: " + error.message;
+    box.textContent = "जानकारी लोड नहीं हुई: " + error.message;
     return;
   }
 
-  if(!data || data.length === 0){
-    box.textContent = "अभी कोई जानकारी उपलब्ध नहीं है।";
-    return;
-  }
+  allListings = data || [];
+  renderListings();
+}
 
+function renderListings(){
+  const box = $("listingsBox");
   box.innerHTML = "";
 
-  data.forEach(item=>{
-    const card = document.createElement("article");
-    card.className = "listing";
+  const search = $("searchInput").value.trim().toLowerCase();
+  const category = $("filterCategory").value;
 
-    if(item.image_url){
-      const img = document.createElement("img");
-      img.src = item.image_url;
-      img.alt = item.title || "जानकारी की फोटो";
-      img.style.width = "100%";
-      img.style.maxHeight = "220px";
-      img.style.objectFit = "cover";
-      img.style.borderRadius = "10px";
-      card.appendChild(img);
-    }
+  const filtered = allListings.filter(item=>{
+    const own = currentUser && item.user_id === currentUser.id;
+    const visible = item.is_approved || own;
 
-    const title = document.createElement("h3");
-    title.textContent = item.title;
+    const text = [
+      item.title,item.category,item.description,item.city
+    ].join(" ").toLowerCase();
 
-    const categoryText = document.createElement("p");
-    categoryText.textContent = item.category;
+    return visible &&
+      (!category || item.category === category) &&
+      (!search || text.includes(search));
+  });
 
-    const description = document.createElement("p");
-    description.textContent = item.description || "";
+  if(filtered.length === 0){
+    box.textContent = "अभी कोई जानकारी नहीं मिली।";
+    return;
+  }
 
-    const city = document.createElement("p");
-    city.textContent = "📍 " + (item.city || "");
-
-    const phone = document.createElement("p");
-    phone.textContent = "📞 " + (item.phone || "");
-
-    const date = document.createElement("p");
-    date.className = "small";
-    date.textContent =
-      new Date(item.created_at).toLocaleDateString("hi-IN");
-
-    card.append(title,categoryText,description,city,phone,date);
-if(item.phone){
-  const whatsapp = document.createElement("a");
-  const number = item.phone.replace(/\D/g,"");
-
-  whatsapp.href = "https://wa.me/91" + number;
-  whatsapp.textContent = "🟢 WhatsApp पर संपर्क करें";
-  whatsapp.target = "_blank";
-  whatsapp.rel = "noopener noreferrer";
-  whatsapp.style.display = "inline-block";
-  whatsapp.style.margin = "10px 0";
-  whatsapp.style.padding = "10px";
-  whatsapp.style.background = "#25D366";
-  whatsapp.style.color = "white";
-  whatsapp.style.textDecoration = "none";
-  whatsapp.style.borderRadius = "6px";
-
-  card.appendChild(whatsapp);
-}
-    if(currentUser && currentUser.id === item.user_id){
-      const status = document.createElement("p");
-      status.textContent = item.is_approved
-        ? "स्थिति: Approved ✅"
-        : "स्थिति: Pending 🟡";
-
-      card.appendChild(status);
-    }
-
-    if(currentUser && currentUser.id === item.user_id){
-      const edit = document.createElement("button");
-      edit.textContent = "Edit करें";
-
-      edit.onclick = async ()=>{
-        const newTitle = prompt("नई जानकारी का नाम:",item.title);
-        if(newTitle === null || !newTitle.trim()) return;
-
-        const newCategory = prompt("कैटेगरी:",item.category);
-        if(newCategory === null || !newCategory.trim()) return;
-
-        const newDescription = prompt("विवरण:",item.description || "");
-        if(newDescription === null) return;
-
-        const newCity = prompt("शहर:",item.city || "");
-        if(newCity === null) return;
-
-        const newPhone = prompt("मोबाइल नंबर:",item.phone || "");
-        if(newPhone === null) return;
-
-        const {error} = await db.from("listings")
-          .update({
-            title:newTitle.trim(),
-            category:newCategory.trim(),
-            description:newDescription,
-            city:newCity,
-            phone:newPhone
-          })
-          .eq("id",item.id)
-          .eq("user_id",currentUser.id);
-
-        if(error){
-          alert("जानकारी अपडेट नहीं हुई: " + error.message);
-          return;
-        }
-
-        alert("जानकारी अपडेट हो गई!");
-        loadListings();
-      };
-
-      const del = document.createElement("button");
-      del.textContent = "जानकारी हटाएँ";
-      del.className = "danger";
-
-      del.onclick = async ()=>{
-        if(!confirm("क्या आप अपनी जानकारी हटाना चाहते हैं?")) return;
-
-        const {error} = await db.from("listings")
-          .delete()
-          .eq("id",item.id)
-          .eq("user_id",currentUser.id);
-
-        if(error){
-          alert("जानकारी नहीं हटी: " + error.message);
-          return;
-        }
-
-        alert("जानकारी हटा दी गई!");
-        loadListings();
-      };
-
-      card.append(edit,del);
-    }
-
-    box.appendChild(card);
+  filtered.forEach(item=>{
+    box.appendChild(createListingCard(item));
   });
 }
 
+$("searchInput").addEventListener("input",renderListings);
+$("filterCategory").addEventListener("change",renderListings);
 
 // ADMIN PANEL
 async function loadAdminPanel(){
-
-  const panel = document.getElementById("adminPanel");
-  const usersBox = document.getElementById("adminUsers");
-  const listingsBox = document.getElementById("adminListings");
+  const panel = $("adminPanel");
+  const usersBox = $("adminUsers");
+  const listingsBox = $("adminListings");
+  const summaryBox = $("adminSummary");
 
   panel.classList.add("hidden");
 
@@ -610,86 +595,18 @@ async function loadAdminPanel(){
   }
 
   panel.classList.remove("hidden");
-// DASHBOARD SUMMARY
-usersBox.innerHTML = `
-  <div class="listing">
-    <h3>📊 CITY SAATHI Dashboard</h3>
-    <p id="totalUsers">कुल यूज़र्स: लोड हो रहे हैं...</p>
-    <p id="activeUsers">Active यूज़र्स: लोड हो रहे हैं...</p>
-    <p id="totalListings">कुल Listings: लोड हो रही हैं...</p>
-    <p id="pendingListings">Pending Listings: लोड हो रही हैं...</p>
-  </div>
-`;
-  // LOAD USERS
-  usersBox.innerHTML += "<p>यूज़र्स की सूची:</p>";
+  usersBox.textContent = "यूज़र्स लोड हो रहे हैं...";
+  listingsBox.textContent = "जानकारी लोड हो रही है...";
+
   const {data:users,error:usersError} = await db
     .from("profiles")
-.select("id,full_name,phone,role,created_at,is_blocked")
+    .select("id,full_name,phone,role,created_at,is_blocked")
     .order("created_at",{ascending:false});
 
   if(usersError){
     usersBox.textContent = "यूज़र्स लोड नहीं हुए: " + usersError.message;
-  }else if(!users || users.length === 0){
-    usersBox.textContent = "अभी कोई यूज़र नहीं है।";
-  }else{
-    usersBox.innerHTML = "";
-
-    users.forEach(u=>{
-  const card = document.createElement("div");
-  card.className = "listing";
-
-  const name = document.createElement("h3");
-  name.textContent = u.full_name || "नाम उपलब्ध नहीं";
-
-  const phone = document.createElement("p");
-  phone.textContent = "मोबाइल: " + (u.phone || "नहीं दिया");
-
-  const role = document.createElement("p");
-  role.textContent = "Role: " + u.role;
-
-  const status = document.createElement("p");
-  status.textContent = u.is_blocked ? "स्थिति: Blocked" : "स्थिति: Active";
-
-  const blockBtn = document.createElement("button");
-  blockBtn.textContent = u.is_blocked ? "Active करें" : "Block करें";
-  blockBtn.className = u.is_blocked ? "" : "danger";
-
-  blockBtn.onclick = async () => {
-    const newStatus = !u.is_blocked;
-
-    if (!confirm(newStatus ? "क्या इस यूज़र को Block करना है?" : "क्या इस यूज़र को Active करना है?")) return;
-
-    const { error } = await db.rpc("set_user_blocked", {
-      p_target_user_id: u.id,
-      p_blocked: newStatus
-    });
-
-    if (error) {
-      alert("बदलाव नहीं हुआ: " + error.message);
-      return;
-    }
-
-    alert("यूज़र की स्थिति बदल गई!");
-    await loadAdminPanel();
-  };
-
-  card.append(name, phone, role, status);
-
-  if (u.id !== currentUser.id) {
-    card.append(blockBtn);
+    return;
   }
-
-  usersBox.appendChild(card);
-});
-  }
-  // DASHBOARD COUNTS
-document.getElementById("totalUsers").textContent =
-  "कुल यूज़र्स: " + users.length;
-
-document.getElementById("activeUsers").textContent =
-  "Active यूज़र्स: " + users.filter(u => !u.is_blocked).length;
-  // LOAD ALL ADMIN LISTINGS
-  listingsBox.textContent = "जानकारी लोड हो रही है...";
 
   const {data:listings,error:listError} = await db
     .from("listings")
@@ -701,112 +618,179 @@ document.getElementById("activeUsers").textContent =
     return;
   }
 
-  if(!listings || listings.length === 0){
-    listingsBox.textContent = "अभी कोई प्रकाशित जानकारी नहीं है।";
-    return;
+  const safeUsers = users || [];
+  const safeListings = listings || [];
+  const activeCount = safeUsers.filter(u=>!u.is_blocked).length;
+  const pendingCount = safeListings.filter(item=>!item.is_approved).length;
+
+  summaryBox.innerHTML = `
+    <div class="listing"><h3>${safeUsers.length}</h3><p>कुल यूज़र्स</p></div>
+    <div class="listing"><h3>${activeCount}</h3><p>Active यूज़र्स</p></div>
+    <div class="listing"><h3>${safeListings.length}</h3><p>कुल Listings</p></div>
+    <div class="listing"><h3>${pendingCount}</h3><p>Pending Listings</p></div>
+  `;
+
+  usersBox.innerHTML = "";
+
+  if(safeUsers.length === 0){
+    usersBox.textContent = "अभी कोई यूज़र नहीं है।";
+  }else{
+    safeUsers.forEach(u=>{
+      const card = document.createElement("div");
+      card.className = "listing";
+
+      const name = document.createElement("h3");
+      name.textContent = u.full_name || "नाम उपलब्ध नहीं";
+
+      const phone = document.createElement("p");
+      phone.textContent = "मोबाइल: " + (u.phone || "नहीं दिया");
+
+      const role = document.createElement("p");
+      role.textContent = "Role: " + u.role;
+
+      const status = document.createElement("p");
+      status.textContent = u.is_blocked ? "स्थिति: Blocked" : "स्थिति: Active";
+
+      card.append(name,phone,role,status);
+
+      if(u.id !== currentUser.id){
+        const blockBtn = document.createElement("button");
+        blockBtn.textContent = u.is_blocked ? "Active करें" : "Block करें";
+        blockBtn.className = u.is_blocked ? "" : "danger";
+
+        blockBtn.onclick = async()=>{
+          const newStatus = !u.is_blocked;
+
+          if(!confirm(newStatus
+            ? "क्या इस यूज़र को Block करना है?"
+            : "क्या इस यूज़र को Active करना है?")) return;
+
+          const {error} = await db.rpc("set_user_blocked",{
+            p_target_user_id:u.id,
+            p_blocked:newStatus
+          });
+
+          if(error){
+            alert("बदलाव नहीं हुआ: " + error.message);
+            return;
+          }
+
+          alert("यूज़र की स्थिति बदल गई!");
+          await loadAdminPanel();
+        };
+
+        card.appendChild(blockBtn);
+      }
+
+      usersBox.appendChild(card);
+    });
   }
 
   listingsBox.innerHTML = "";
 
-  listings.forEach(item=>{
-    const card = document.createElement("div");
-    card.className = "listing";
-    const status = document.createElement("p");
-    status.textContent = item.is_approved
-      ? "स्थिति: Approved"
-      : "स्थिति: Pending";
+  if(safeListings.length === 0){
+    listingsBox.textContent = "अभी कोई जानकारी नहीं है।";
+  }else{
+    safeListings.forEach(item=>{
+      const card = document.createElement("div");
+      card.className = "listing";
 
-    card.appendChild(status);
+      const title = document.createElement("h3");
+      title.textContent = item.title || "";
 
-    if(!item.is_approved){
-      const approveBtn = document.createElement("button");
-      approveBtn.textContent = "Approve करें";
+      const details = document.createElement("p");
+      details.textContent =
+        (item.category || "") + " | " +
+        (item.city || "") + " | " +
+        (item.phone || "");
 
-      approveBtn.onclick = async () => {
-        const {error} = await db
-          .from("listings")
-          .update({is_approved:true})
+      const description = document.createElement("p");
+      description.textContent = item.description || "";
+
+      const status = document.createElement("p");
+      status.textContent = item.is_approved
+        ? "स्थिति: Approved"
+        : "स्थिति: Pending";
+
+      card.append(title,details,description,status);
+
+      if(!item.is_approved){
+        const approveBtn = document.createElement("button");
+        approveBtn.textContent = "Approve करें";
+        approveBtn.className = "green";
+
+        approveBtn.onclick = async()=>{
+          const {error} = await db.from("listings")
+            .update({is_approved:true})
+            .eq("id",item.id);
+
+          if(error){
+            alert("Approve नहीं हुआ: " + error.message);
+            return;
+          }
+
+          alert("जानकारी Approved हो गई!");
+          await loadAdminPanel();
+          await loadListings();
+        };
+
+        card.appendChild(approveBtn);
+      }
+
+      const del = document.createElement("button");
+      del.textContent = "जानकारी हटाएँ";
+      del.className = "danger";
+
+      del.onclick = async()=>{
+        if(!confirm("क्या आप यह जानकारी हटाना चाहते हैं?")) return;
+
+        const {error} = await db.from("listings")
+          .delete()
           .eq("id",item.id);
 
         if(error){
-          alert("Approve नहीं हुआ: " + error.message);
+          alert("जानकारी नहीं हटी: " + error.message);
           return;
         }
 
-        alert("जानकारी Approved हो गई!");
+        alert("जानकारी हटा दी गई!");
         await loadAdminPanel();
         await loadListings();
       };
 
-      card.appendChild(approveBtn);
-    }
-    const title = document.createElement("h3");
-    title.textContent = item.title;
-
-    const details = document.createElement("p");
-    details.textContent =
-      item.category + " | " +
-      (item.city || "") + " | " +
-      (item.phone || "");
-
-    const description = document.createElement("p");
-    description.textContent = item.description || "";
-
-    const del = document.createElement("button");
-    del.textContent = "जानकारी हटाएँ";
-    del.className = "danger";
-
-    del.onclick = async ()=>{
-      if(!confirm("क्या आप यह जानकारी हटाना चाहते हैं?")) return;
-
-      const {error} = await db.from("listings")
-        .delete()
-        .eq("id",item.id);
-
-      if(error){
-        alert("जानकारी नहीं हटी: " + error.message);
-        return;
-      }
-
-      alert("जानकारी हटा दी गई!");
-      loadAdminPanel();
-      loadListings();
-    };
-
-    card.append(title,details,description,del);
-    listingsBox.appendChild(card);
-  });
+      listingsBox.appendChild(card);
+    });
+  }
 }
 
 // START APP
 async function startApp(){
-
   const {data,error} = await db.auth.getSession();
 
   if(error){
-    message("Session लोड नहीं हुआ: " + error.message);
-    return;
+    console.error(error.message);
   }
 
-  if(data.session){
-    await ensureProfile(data.session.user);
-    showUser(data.session.user);
-  }
+  const session = data?.session;
 
-  loadListings();
+  if(session?.user){
+    await showUser(session.user);
+  }else{
+    await hideUser();
+  }
 }
 
-db.auth.onAuthStateChange((event,session)=>{
-
-  if(event === "SIGNED_OUT"){
-    hideUser();
+db.auth.onAuthStateChange(async(event,session)=>{
+  if(event === "SIGNED_IN" && session?.user){
+    await showUser(session.user);
   }
 
+  if(event === "SIGNED_OUT"){
+    await hideUser();
+  }
 });
 
 startApp();
-
 </script>
 </body>
 </html>
-
