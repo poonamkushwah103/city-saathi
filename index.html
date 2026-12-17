@@ -23,6 +23,7 @@ textarea{min-height:85px}
 button{background:#0759a5;color:white;border:0;padding:11px 15px;border-radius:7px;margin:7px 5px 5px 0;font-size:15px;cursor:pointer}
 button.danger{background:#c62828}
 button.green{background:#16803c}
+button:disabled{opacity:.6;cursor:not-allowed}
 .hidden{display:none!important}
 .small{font-size:13px;color:#666}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
@@ -100,6 +101,21 @@ a{color:#087b36}
 <p id="profileName"></p>
 <p id="profilePhone"></p>
 <p id="profileEmail"></p>
+</section>
+
+<!-- CHANGE PASSWORD -->
+<section class="panel hidden" id="passwordPanel">
+<h2>🔐 पासवर्ड बदलें</h2>
+<form id="changePasswordForm">
+<label>नया पासवर्ड</label>
+<input id="newPassword" type="password" minlength="6" required placeholder="कम से कम 6 अक्षर">
+
+<label>नया पासवर्ड दोबारा लिखें</label>
+<input id="confirmPassword" type="password" minlength="6" required placeholder="पासवर्ड की पुष्टि करें">
+
+<button type="submit" id="changePasswordBtn">पासवर्ड बदलें</button>
+</form>
+<p id="passwordMessage"></p>
 </section>
 
 <section class="panel hidden" id="listingPanel">
@@ -180,8 +196,9 @@ a{color:#087b36}
 </footer>
 
 <script>
-const SUPABASE_URL = "https://kynflshbbyumerfymkpm.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4VNH1r2Gn5f0Hk_pc1GAqA_oEPm3D_S";
+// अपनी Supabase की पुरानी वैल्यू यहाँ डालें
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -191,6 +208,7 @@ const db = window.supabase.createClient(
 let currentUser = null;
 let editingListingId = null;
 let allListings = [];
+let authDisplayInProgress = false;
 
 const $ = id => document.getElementById(id);
 
@@ -216,31 +234,44 @@ async function ensureProfile(user){
 }
 
 async function showUser(user){
-  currentUser = user;
+  if(authDisplayInProgress) return;
+  authDisplayInProgress = true;
 
-  $("authPanel").classList.add("hidden");
-  $("userPanel").classList.remove("hidden");
-  $("listingPanel").classList.remove("hidden");
+  try{
+    currentUser = user;
 
-  $("welcomeText").textContent =
-    "स्वागत है, " + (user.user_metadata?.full_name || "User");
+    $("authPanel").classList.add("hidden");
+    $("userPanel").classList.remove("hidden");
+    $("listingPanel").classList.remove("hidden");
+    $("passwordPanel").classList.remove("hidden");
 
-  $("userEmail").textContent = user.email || "";
+    $("welcomeText").textContent =
+      "स्वागत है, " + (user.user_metadata?.full_name || "User");
 
-  await ensureProfile(user);
-  await loadMyProfile();
-  await loadListings();
-  await loadAdminPanel();
+    $("userEmail").textContent = user.email || "";
+
+    await ensureProfile(user);
+    await loadMyProfile();
+    await loadListings();
+    await loadAdminPanel();
+  }finally{
+    authDisplayInProgress = false;
+  }
 }
 
 async function hideUser(){
   currentUser = null;
+
   $("authPanel").classList.remove("hidden");
   $("userPanel").classList.add("hidden");
   $("listingPanel").classList.add("hidden");
   $("profilePanel").classList.add("hidden");
+  $("passwordPanel").classList.add("hidden");
   $("adminPanel").classList.add("hidden");
+
   resetListingForm();
+  $("changePasswordForm").reset();
+  message("passwordMessage","");
   await loadListings();
 }
 
@@ -264,6 +295,7 @@ async function loadMyProfile(){
   $("profilePanel").classList.remove("hidden");
 }
 
+// SIGNUP
 $("signupForm").addEventListener("submit",async e=>{
   e.preventDefault();
   message("authMessage","अकाउंट बनाया जा रहा है...");
@@ -297,6 +329,7 @@ $("signupForm").addEventListener("submit",async e=>{
   }
 });
 
+// LOGIN
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   message("authMessage","Login हो रहा है...");
@@ -315,11 +348,63 @@ $("loginForm").addEventListener("submit",async e=>{
   message("authMessage","");
 });
 
+// CHANGE PASSWORD
+$("changePasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  if(!currentUser){
+    message("passwordMessage","पहले Login करें।");
+    return;
+  }
+
+  const newPassword = $("newPassword").value;
+  const confirmPassword = $("confirmPassword").value;
+
+  if(newPassword.length < 6){
+    message("passwordMessage","पासवर्ड कम से कम 6 अक्षर का होना चाहिए।");
+    return;
+  }
+
+  if(newPassword !== confirmPassword){
+    message("passwordMessage","दोनों पासवर्ड एक जैसे नहीं हैं।");
+    return;
+  }
+
+  $("changePasswordBtn").disabled = true;
+  message("passwordMessage","पासवर्ड बदला जा रहा है...");
+
+  try{
+    const {error} = await db.auth.updateUser({
+      password:newPassword
+    });
+
+    if(error){
+      message("passwordMessage","पासवर्ड नहीं बदला: " + error.message);
+      return;
+    }
+
+    $("changePasswordForm").reset();
+    message("passwordMessage","पासवर्ड सफलतापूर्वक बदल गया! ✅");
+  }catch(err){
+    message("passwordMessage","त्रुटि: " + err.message);
+  }finally{
+    $("changePasswordBtn").disabled = false;
+  }
+});
+
+// LOGOUT
 $("logoutBtn").addEventListener("click",async()=>{
-  await db.auth.signOut();
+  const {error} = await db.auth.signOut();
+
+  if(error){
+    alert("Logout नहीं हुआ: " + error.message);
+    return;
+  }
+
   await hideUser();
 });
 
+// ADD / EDIT LISTING
 $("listingForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
@@ -331,87 +416,91 @@ $("listingForm").addEventListener("submit",async e=>{
   $("submitListingBtn").disabled = true;
   message("listingMessage","जानकारी सेव हो रही है...");
 
-  const title = $("listingTitle").value.trim();
-  const category = $("listingCategory").value;
-  const description = $("listingDescription").value.trim();
-  const city = $("listingCity").value.trim();
-  const phone = $("listingPhone").value.trim();
+  try{
+    const title = $("listingTitle").value.trim();
+    const category = $("listingCategory").value;
+    const description = $("listingDescription").value.trim();
+    const city = $("listingCity").value.trim();
+    const phone = $("listingPhone").value.trim();
 
-  let imageUrl = null;
-  const file = $("listingImage").files[0];
+    let imageUrl = null;
+    const file = $("listingImage").files[0];
 
-  if(file){
-    if(!file.type.startsWith("image/")){
-      message("listingMessage","कृपया सही फोटो चुनें।");
-      $("submitListingBtn").disabled = false;
+    if(file){
+      if(!file.type.startsWith("image/")){
+        message("listingMessage","कृपया सही फोटो चुनें।");
+        return;
+      }
+
+      if(file.size > 5 * 1024 * 1024){
+        message("listingMessage","फोटो 5 MB से छोटी होनी चाहिए।");
+        return;
+      }
+
+      const fileName = currentUser.id + "/" + Date.now() + "_" +
+        file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+      const {error:uploadError} = await db.storage
+        .from("city-saathi-images")
+        .upload(fileName,file);
+
+      if(uploadError){
+        message("listingMessage","फोटो अपलोड नहीं हुई: " + uploadError.message);
+        return;
+      }
+
+      const {data:urlData} = db.storage
+        .from("city-saathi-images")
+        .getPublicUrl(fileName);
+
+      imageUrl = urlData.publicUrl;
+    }
+
+    const listingData = {
+      title,
+      category,
+      description,
+      city,
+      phone
+    };
+
+    if(imageUrl) listingData.image_url = imageUrl;
+
+    let result;
+
+    if(editingListingId){
+      result = await db.from("listings")
+        .update(listingData)
+        .eq("id",editingListingId)
+        .eq("user_id",currentUser.id);
+    }else{
+      result = await db.from("listings").insert({
+        ...listingData,
+        user_id:currentUser.id,
+        is_approved:false
+      });
+    }
+
+    if(result.error){
+      message("listingMessage","जानकारी सेव नहीं हुई: " + result.error.message);
       return;
     }
 
-    if(file.size > 5 * 1024 * 1024){
-      message("listingMessage","फोटो 5 MB से छोटी होनी चाहिए।");
-      $("submitListingBtn").disabled = false;
-      return;
-    }
+    const wasEditing = !!editingListingId;
 
-    const fileName = currentUser.id + "/" + Date.now() + "_" +
-      file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    message("listingMessage",wasEditing
+      ? "जानकारी अपडेट हो गई!"
+      : "जानकारी जुड़ गई! Admin Approval के बाद दिखाई देगी।");
 
-    const {error:uploadError} = await db.storage
-      .from("city-saathi-images")
-      .upload(fileName,file);
+    resetListingForm();
+    await loadListings();
+    await loadAdminPanel();
 
-    if(uploadError){
-      message("listingMessage","फोटो अपलोड नहीं हुई: " + uploadError.message);
-      $("submitListingBtn").disabled = false;
-      return;
-    }
-
-    const {data:urlData} = db.storage
-      .from("city-saathi-images")
-      .getPublicUrl(fileName);
-
-    imageUrl = urlData.publicUrl;
+  }catch(err){
+    message("listingMessage","त्रुटि: " + err.message);
+  }finally{
+    $("submitListingBtn").disabled = false;
   }
-
-  const listingData = {
-    title,
-    category,
-    description,
-    city,
-    phone
-  };
-
-  if(imageUrl) listingData.image_url = imageUrl;
-
-  let result;
-
-  if(editingListingId){
-    result = await db.from("listings")
-      .update(listingData)
-      .eq("id",editingListingId)
-      .eq("user_id",currentUser.id);
-  }else{
-    result = await db.from("listings").insert({
-      ...listingData,
-      user_id:currentUser.id,
-      is_approved:false
-    });
-  }
-
-  $("submitListingBtn").disabled = false;
-
-  if(result.error){
-    message("listingMessage","जानकारी सेव नहीं हुई: " + result.error.message);
-    return;
-  }
-
-  message("listingMessage",editingListingId
-    ? "जानकारी अपडेट हो गई!"
-    : "जानकारी जुड़ गई! Admin Approval के बाद दिखाई देगी।");
-
-  resetListingForm();
-  await loadListings();
-  await loadAdminPanel();
 });
 
 function resetListingForm(){
@@ -450,6 +539,7 @@ async function deleteListing(id){
   await loadAdminPanel();
 }
 
+// LISTING CARD
 function createListingCard(item){
   const card = document.createElement("div");
   card.className = "listing";
@@ -520,6 +610,7 @@ function createListingCard(item){
   return card;
 }
 
+// LOAD LISTINGS
 async function loadListings(){
   const box = $("listingsBox");
   box.textContent = "जानकारी लोड हो रही है...";
